@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from .gui import F1DashboardApp
+from .web_server import run_dashboard
 
 
 def main() -> None:
-    app = F1DashboardApp()
-    app.run()
+    run_dashboard()
 
 
 if __name__ == "__main__":
