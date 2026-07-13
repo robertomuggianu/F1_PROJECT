@@ -1,458 +1,1402 @@
 <!doctype html>
 <html lang="it">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090a0d">
-  <title>F1 Pulse — OpenF1 Intelligence</title>
-  <link rel="stylesheet" href="/styles.css">
-</head>
-<body>
-  <div class="noise"></div>
-  <aside class="sidebar">
-    <a class="brand" href="#" aria-label="F1 Pulse home"><span class="brand-mark">F1</span><span>PULSE<small>OPENF1 INTELLIGENCE</small></span></a>
-    <nav id="mainNav" aria-label="Navigazione principale">
-      <button class="nav-item active" data-view="overview"><span>⌁</span> Race Hub</button>
-      <button class="nav-item" data-view="timing"><span>◫</span> Live Timing</button>
-      <button class="nav-item" data-view="battles"><span>⚔</span> Battle Tracker</button>
-      <button class="nav-item" data-view="telemetry"><span>⌁</span> Telemetria</button>
-      <button class="nav-item" data-view="comparison"><span>⇄</span> Confronto piloti</button>
-      <button class="nav-item" data-view="story"><span>≋</span> Race Story</button>
-      <button class="nav-item" data-view="strategy"><span>◉</span> Strategia & Pit</button>
-      <button class="nav-item" data-view="focus"><span>★</span> Driver Focus</button>
-      <button class="nav-item" data-view="predictions"><span>✦</span> Prediction Game</button>
-      <button class="nav-item" data-view="radio"><span>◖</span> Team Radio</button>
-      <button class="nav-item" data-view="championship"><span>◇</span> Campionati</button>
-      <button class="nav-item" data-view="explorer"><span>⌘</span> Data Explorer</button>
-      <button class="nav-item" data-view="tv"><span>▣</span> Modalità TV</button>
-      <button class="nav-item" data-view="trackmap"><span>◎</span> Track Map</button>
-    </nav>
-    <div class="sidebar-foot">
-      <div class="connection"><i></i><span><b>OpenF1 API</b><small id="connectionText">Connessione in corso</small></span></div>
-      <button class="nav-item" id="settingsBtn"><span>⚙</span> Impostazioni</button>
-      <a class="docs-link" href="https://openf1.org/docs/" target="_blank" rel="noreferrer">Documentazione ↗</a>
-    </div>
-  </aside>
-
-  <main>
-    <header class="topbar">
-      <button class="mobile-menu" id="mobileMenu" aria-label="Apri menu">☰</button>
-      <div class="event-selectors">
-        <label>STAGIONE<select id="yearSelect"></select></label>
-        <label>GRAN PREMIO<select id="meetingSelect"><option>Caricamento…</option></select></label>
-        <label>SESSIONE<select id="sessionSelect"><option>—</option></select></label>
-      </div>
-      <div class="top-actions">
-        <span class="utc-clock" id="utcClock">--:--:-- UTC</span>
-        <button class="icon-button" id="refreshBtn" title="Aggiorna dati">↻</button>
-        <button class="live-pill"><i></i> DATA LIVE</button>
-      </div>
-    </header>
-
-    <section class="view active" id="overviewView">
-      <div class="hero-card" id="eventHero">
-        <div class="hero-copy">
-          <span class="eyebrow" id="eventRound">OPENF1 • RACE INTELLIGENCE</span>
-          <h1 id="eventTitle">Caricamento stagione…</h1>
-          <p id="eventMeta">Sincronizzazione di meeting e sessioni</p>
-          <div class="session-status"><span class="status-dot"></span><span id="sessionStatus">DATI STORICI</span><b id="sessionTime">—</b></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#090a0d" />
+    <title>F1 Pulse — OpenF1 Intelligence</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="F1 Pulse home"
+        ><span class="brand-mark">F1</span
+        ><span>PULSE<small>OPENF1 INTELLIGENCE</small></span></a
+      >
+      <nav id="mainNav" aria-label="Navigazione principale">
+        <button class="nav-item active" data-view="overview">
+          <span>⌁</span> Race Hub
+        </button>
+        <button class="nav-item" data-view="timing">
+          <span>◫</span> Live Timing
+        </button>
+        <button class="nav-item" data-view="battles">
+          <span>⚔</span> Battle Tracker
+        </button>
+        <button class="nav-item" data-view="strategy">
+          <span>◉</span> Strategia & Pit
+        </button>
+        <button class="nav-item" data-view="focus">
+          <span>★</span> Driver Focus
+        </button>
+        <button class="nav-item" data-view="tv">
+          <span>▣</span> Modalità TV
+        </button>
+        <button class="nav-item" data-view="trackmap">
+          <span>◎</span> Race Replay
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="connection">
+          <i></i
+          ><span
+            ><b>OpenF1 API</b
+            ><small id="connectionText">Connessione in corso</small></span
+          >
         </div>
-        <div class="circuit-visual" id="circuitVisual"><span>TRACK MAP</span><div class="track-placeholder">◜━━━━╮<br>╰━━╮ ╰━╮<br>&nbsp;&nbsp;╰━━━━╯</div></div>
+        <button class="nav-item" id="settingsBtn">
+          <span>⚙</span> Impostazioni
+        </button>
+        <a
+          class="docs-link"
+          href="https://openf1.org/docs/"
+          target="_blank"
+          rel="noreferrer"
+          >Documentazione ↗</a
+        >
       </div>
+    </aside>
 
-      <div class="kpi-grid">
-        <article class="kpi"><span>GIRO PIÙ VELOCE</span><strong id="fastestLap">—</strong><small id="fastestDriver">In attesa dei giri</small></article>
-        <article class="kpi"><span>VELOCITÀ MAX</span><strong id="topSpeed">—</strong><small id="topSpeedDriver">Speed trap</small></article>
-        <article class="kpi"><span>CONDIZIONI</span><strong id="weatherMain">—</strong><small id="weatherDetail">Meteo non disponibile</small></article>
-        <article class="kpi"><span>PIT STOP</span><strong id="pitCount">—</strong><small id="pitDetail">Totale sessione</small></article>
-      </div>
-
-      <div class="dashboard-grid">
-        <article class="panel standings-panel">
-          <div class="panel-head"><div><span class="eyebrow">CLASSIFICA</span><h2>Ordine di sessione</h2></div><span class="data-count" id="standingsCount">0 PILOTI</span></div>
-          <div class="table-wrap"><table><thead><tr><th>POS</th><th>PILOTA</th><th>TEAM</th><th>GAP / TEMPO</th><th>GIRI</th><th>STATO</th></tr></thead><tbody id="standingsBody"><tr><td colspan="6" class="empty">Caricamento classifica…</td></tr></tbody></table></div>
-        </article>
-        <div class="side-stack">
-          <article class="panel weather-panel">
-            <div class="panel-head"><div><span class="eyebrow">CONDIZIONI PISTA</span><h2>Meteo</h2></div><span class="weather-icon">☼</span></div>
-            <div class="weather-temp"><strong id="trackTemp">—°</strong><span>PISTA<small id="airTemp">Aria —°C</small></span></div>
-            <div class="weather-metrics"><span>UMIDITÀ<b id="humidity">—%</b></span><span>VENTO<b id="wind">— m/s</b></span><span>PRESSIONE<b id="pressure">— hPa</b></span></div>
-          </article>
-          <article class="panel race-control-panel">
-            <div class="panel-head"><div><span class="eyebrow">DIREZIONE GARA</span><h2>Race Control</h2></div><span class="data-count" id="raceControlCount">0 EVENTI</span></div>
-            <div id="raceControlFeed" class="feed"><div class="empty">Nessun messaggio caricato</div></div>
-          </article>
+    <main>
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Apri menu">
+          ☰
+        </button>
+        <div class="event-selectors">
+          <label>STAGIONE<select id="yearSelect"></select></label>
+          <label
+            >GRAN PREMIO<select id="meetingSelect">
+              <option>Caricamento…</option>
+            </select></label
+          >
+          <label
+            >SESSIONE<select id="sessionSelect">
+              <option>—</option>
+            </select></label
+          >
         </div>
-      </div>
-    </section>
-
-    <section class="view" id="battlesView">
-      <div class="page-title battle-page-title">
-        <div><span class="eyebrow">ON-TRACK DUELS</span><h1>Battle Tracker</h1><p>Distacchi, tendenza, DRS e previsione del punto di attacco.</p></div>
-        <div class="battle-tools">
-          <label>SOGLIA BATTAGLIA<select id="battleThreshold"><option value="1">1,0 secondi</option><option value="1.2" selected>1,2 secondi</option><option value="2">2,0 secondi</option></select></label>
-          <span class="battle-update"><i></i><b id="battleUpdateState">SESSION DATA</b><small id="battleUpdatedAt">—</small></span>
-        </div>
-      </div>
-      <div class="battle-kpis">
-        <article><span>BATTAGLIE ATTIVE</span><strong id="battleActiveCount">0</strong><small>Entro la soglia</small></article>
-        <article><span>PIÙ VICINI</span><strong id="battleClosest">—</strong><small id="battleClosestDrivers">Nessun duello</small></article>
-        <article><span>IN RIMONTA</span><strong id="battleClosingRate">—</strong><small id="battleClosingDriver">Trend ultimi campioni</small></article>
-        <article><span>DRS RANGE</span><strong id="battleDrsCount">0</strong><small>Gap inferiore a 1 secondo</small></article>
-      </div>
-      <div class="battle-layout">
-        <article class="panel battle-focus-panel">
-          <div class="panel-head"><div><span class="eyebrow">BATTAGLIA SELEZIONATA</span><h2 id="battleFocusTitle">Nessuna battaglia</h2></div><span class="data-count" id="battleForecast">—</span></div>
-          <div id="battleFocus" class="battle-focus-empty">Seleziona una sessione con battaglie disponibili.</div>
-          <div class="battle-chart-wrap">
-            <div class="battle-chart-head"><span>ANDAMENTO GAP</span><b id="battleChartTrend">—</b></div>
-            <svg id="battleGapChart" viewBox="0 0 900 210" preserveAspectRatio="none" aria-label="Andamento del distacco tra i piloti"></svg>
-          </div>
-        </article>
-        <aside class="panel battle-list-panel">
-          <div class="panel-head"><div><span class="eyebrow">LIVE QUEUE</span><h2>Tutti i duelli</h2></div><span class="data-count" id="battleListCount">0 BATTAGLIE</span></div>
-          <div id="battleTrackerList" class="battle-tracker-list"><div class="empty">Nessun duello rilevato</div></div>
-        </aside>
-      </div>
-    </section>
-
-    <section class="view tv-view" id="tvView">
-      <header class="tv-header">
-        <div class="tv-brand"><span>F1</span><div>PULSE<small>SECOND SCREEN</small></div></div>
-        <div class="tv-event">
-          <span id="tvEventRound">FORMULA 1</span>
-          <h1 id="tvEventTitle">Caricamento evento…</h1>
-          <p id="tvEventMeta">Sessione in preparazione</p>
-        </div>
-        <div class="tv-header-actions">
-          <div class="tv-live-state"><i></i><span id="tvLiveLabel">SESSION DATA</span><small id="tvUpdated">—</small></div>
-          <button id="tvFullscreen" type="button">⛶ Schermo intero</button>
-          <button id="tvExit" type="button">× Esci</button>
+        <div class="top-actions">
+          <span class="utc-clock" id="utcClock">--:--:-- UTC</span>
+          <button class="icon-button" id="refreshBtn" title="Aggiorna dati">
+            ↻
+          </button>
+          <button class="live-pill"><i></i> DATA LIVE</button>
         </div>
       </header>
 
-      <div class="tv-kpis">
-        <article><span>GIRO</span><strong id="tvLap">—</strong><small id="tvSessionState">Sessione</small></article>
-        <article><span>LEADER</span><strong id="tvLeader">—</strong><small id="tvLeaderTeam">Classifica</small></article>
-        <article><span>METEO</span><strong id="tvWeather">—</strong><small id="tvWeatherDetail">Condizioni pista</small></article>
-        <article><span>ORARIO</span><strong id="tvClock">--:--:--</strong><small>UTC</small></article>
-      </div>
+      <section class="view active" id="overviewView">
+        <div class="hero-card" id="eventHero">
+          <div class="hero-copy">
+            <span class="eyebrow" id="eventRound"
+              >OPENF1 • RACE INTELLIGENCE</span
+            >
+            <h1 id="eventTitle">Caricamento stagione…</h1>
+            <p id="eventMeta">Sincronizzazione di meeting e sessioni</p>
+            <div class="session-status">
+              <span class="status-dot"></span
+              ><span id="sessionStatus">DATI STORICI</span
+              ><b id="sessionTime">—</b>
+            </div>
+          </div>
+          <div class="circuit-visual" id="circuitVisual">
+            <span>TRACK MAP</span>
+            <div class="track-placeholder">
+              ◜━━━━╮<br />╰━━╮ ╰━╮<br />&nbsp;&nbsp;╰━━━━╯
+            </div>
+          </div>
+        </div>
 
-      <div class="tv-dashboard">
-        <article class="tv-card tv-standings-card">
-          <div class="tv-card-head"><div><span>LIVE TIMING</span><h2>Classifica</h2></div><b id="tvDriverCount">0 PILOTI</b></div>
-          <div class="tv-standings-head"><span>POS</span><span>PILOTA</span><span>GOMMA</span><span>INTERVALLO</span><span>ULTIMO</span></div>
-          <div class="tv-standings" id="tvStandings"><div class="tv-empty">Dati classifica non disponibili</div></div>
+        <div class="kpi-grid">
+          <article class="kpi">
+            <span>GIRO PIÙ VELOCE</span><strong id="fastestLap">—</strong
+            ><small id="fastestDriver">In attesa dei giri</small>
+          </article>
+          <article class="kpi">
+            <span>VELOCITÀ MAX</span><strong id="topSpeed">—</strong
+            ><small id="topSpeedDriver">Speed trap</small>
+          </article>
+          <article class="kpi">
+            <span>CONDIZIONI</span><strong id="weatherMain">—</strong
+            ><small id="weatherDetail">Meteo non disponibile</small>
+          </article>
+          <article class="kpi">
+            <span>PIT STOP</span><strong id="pitCount">—</strong
+            ><small id="pitDetail">Totale sessione</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel standings-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">CLASSIFICA</span>
+                <h2>Ordine di sessione</h2>
+              </div>
+              <span class="data-count" id="standingsCount">0 PILOTI</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>POS</th>
+                    <th>PILOTA</th>
+                    <th>TEAM</th>
+                    <th>GAP / TEMPO</th>
+                    <th>GIRI</th>
+                    <th>STATO</th>
+                  </tr>
+                </thead>
+                <tbody id="standingsBody">
+                  <tr>
+                    <td colspan="6" class="empty">Caricamento classifica…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+          <div class="side-stack">
+            <article class="panel weather-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">CONDIZIONI PISTA</span>
+                  <h2>Meteo</h2>
+                </div>
+                <span class="weather-icon">☼</span>
+              </div>
+              <div class="weather-temp">
+                <strong id="trackTemp">—°</strong
+                ><span>PISTA<small id="airTemp">Aria —°C</small></span>
+              </div>
+              <div class="weather-metrics">
+                <span>UMIDITÀ<b id="humidity">—%</b></span
+                ><span>VENTO<b id="wind">— m/s</b></span
+                ><span>PRESSIONE<b id="pressure">— hPa</b></span>
+              </div>
+            </article>
+            <article class="panel race-control-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">DIREZIONE GARA</span>
+                  <h2>Race Control</h2>
+                </div>
+                <span class="data-count" id="raceControlCount">0 EVENTI</span>
+              </div>
+              <div id="raceControlFeed" class="feed">
+                <div class="empty">Nessun messaggio caricato</div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="battlesView">
+        <div class="page-title battle-page-title">
+          <div>
+            <span class="eyebrow">ON-TRACK DUELS</span>
+            <h1>Battle Tracker</h1>
+            <p>Distacchi, tendenza, DRS e previsione del punto di attacco.</p>
+          </div>
+          <div class="battle-tools">
+            <label
+              >SOGLIA BATTAGLIA<select id="battleThreshold">
+                <option value="1">1,0 secondi</option>
+                <option value="1.2" selected>1,2 secondi</option>
+                <option value="2">2,0 secondi</option>
+              </select></label
+            >
+            <span class="battle-update"
+              ><i></i><b id="battleUpdateState">SESSION DATA</b
+              ><small id="battleUpdatedAt">—</small></span
+            >
+          </div>
+        </div>
+        <div class="battle-kpis">
+          <article>
+            <span>BATTAGLIE ATTIVE</span
+            ><strong id="battleActiveCount">0</strong
+            ><small>Entro la soglia</small>
+          </article>
+          <article>
+            <span>PIÙ VICINI</span><strong id="battleClosest">—</strong
+            ><small id="battleClosestDrivers">Nessun duello</small>
+          </article>
+          <article>
+            <span>IN RIMONTA</span><strong id="battleClosingRate">—</strong
+            ><small id="battleClosingDriver">Trend ultimi campioni</small>
+          </article>
+          <article>
+            <span>DRS RANGE</span><strong id="battleDrsCount">0</strong
+            ><small>Gap inferiore a 1 secondo</small>
+          </article>
+        </div>
+        <div class="battle-layout">
+          <article class="panel battle-focus-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">BATTAGLIA SELEZIONATA</span>
+                <h2 id="battleFocusTitle">Nessuna battaglia</h2>
+              </div>
+              <span class="data-count" id="battleForecast">—</span>
+            </div>
+            <div id="battleFocus" class="battle-focus-empty">
+              Seleziona una sessione con battaglie disponibili.
+            </div>
+            <div class="battle-chart-wrap">
+              <div class="battle-chart-head">
+                <span>ANDAMENTO GAP</span><b id="battleChartTrend">—</b>
+              </div>
+              <svg
+                id="battleGapChart"
+                viewBox="0 0 900 210"
+                preserveAspectRatio="none"
+                aria-label="Andamento del distacco tra i piloti"
+              ></svg>
+            </div>
+          </article>
+          <aside class="panel battle-list-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">LIVE QUEUE</span>
+                <h2>Tutti i duelli</h2>
+              </div>
+              <span class="data-count" id="battleListCount">0 BATTAGLIE</span>
+            </div>
+            <div id="battleTrackerList" class="battle-tracker-list">
+              <div class="empty">Nessun duello rilevato</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view tv-view" id="tvView">
+        <header class="tv-header">
+          <div class="tv-brand">
+            <span>F1</span>
+            <div>PULSE<small>SECOND SCREEN</small></div>
+          </div>
+          <div class="tv-event">
+            <span id="tvEventRound">FORMULA 1</span>
+            <h1 id="tvEventTitle">Caricamento evento…</h1>
+            <p id="tvEventMeta">Sessione in preparazione</p>
+          </div>
+          <div class="tv-header-actions">
+            <div class="tv-live-state">
+              <i></i><span id="tvLiveLabel">SESSION DATA</span
+              ><small id="tvUpdated">—</small>
+            </div>
+            <button id="tvFullscreen" type="button">⛶ Schermo intero</button>
+            <button id="tvExit" type="button">× Esci</button>
+          </div>
+        </header>
+
+        <div class="tv-kpis">
+          <article>
+            <span>GIRO</span><strong id="tvLap">—</strong
+            ><small id="tvSessionState">Sessione</small>
+          </article>
+          <article>
+            <span>LEADER</span><strong id="tvLeader">—</strong
+            ><small id="tvLeaderTeam">Classifica</small>
+          </article>
+          <article>
+            <span>METEO</span><strong id="tvWeather">—</strong
+            ><small id="tvWeatherDetail">Condizioni pista</small>
+          </article>
+          <article>
+            <span>ORARIO</span><strong id="tvClock">--:--:--</strong
+            ><small>UTC</small>
+          </article>
+        </div>
+
+        <div class="tv-dashboard">
+          <article class="tv-card tv-standings-card">
+            <div class="tv-card-head">
+              <div>
+                <span>LIVE TIMING</span>
+                <h2>Classifica</h2>
+              </div>
+              <b id="tvDriverCount">0 PILOTI</b>
+            </div>
+            <div class="tv-standings-head">
+              <span>POS</span><span>PILOTA</span><span>GOMMA</span
+              ><span>INTERVALLO</span><span>ULTIMO</span>
+            </div>
+            <div class="tv-standings" id="tvStandings">
+              <div class="tv-empty">Dati classifica non disponibili</div>
+            </div>
+          </article>
+
+          <div class="tv-right-column">
+            <article class="tv-card tv-battle-card">
+              <div class="tv-card-head">
+                <div>
+                  <span>BATTLE TRACKER</span>
+                  <h2>Battaglia principale</h2>
+                </div>
+                <b id="tvBattleCount">0 DUELLI</b>
+              </div>
+              <div id="tvMainBattle" class="tv-main-battle">
+                <div class="tv-empty">Nessuna battaglia attiva</div>
+              </div>
+              <div id="tvBattleQueue" class="tv-battle-queue"></div>
+            </article>
+
+            <article class="tv-card tv-control-card">
+              <div class="tv-card-head">
+                <div>
+                  <span>RACE CONTROL</span>
+                  <h2>Ultimi eventi</h2>
+                </div>
+                <b id="tvControlCount">0 EVENTI</b>
+              </div>
+              <div id="tvControlFeed" class="tv-control-feed">
+                <div class="tv-empty">Pista libera</div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <footer class="tv-footer">
+          <div><i></i><span id="tvConnection">OPENF1 CONNECTED</span></div>
+          <p>F1 PULSE · MODALITÀ SECONDO SCHERMO</p>
+          <span id="tvFooterTime">—</span>
+        </footer>
+      </section>
+
+      <section class="view" id="trackmapView">
+        <div class="page-title map-page-title">
+          <div>
+            <span class="eyebrow">FLAGSHIP EXPERIENCE · SESSION REPLAY</span>
+            <h1>Race Replay Studio</h1>
+            <p>
+              Un solo playhead per mappa, telemetria, radio, bandiere ed eventi
+              decisivi.
+            </p>
+          </div>
+          <div class="map-controls">
+            <label class="driver-picker"
+              >SEGUI PILOTA<select id="mapDriver">
+                <option value="all">Tutta la griglia</option>
+              </select></label
+            >
+            <button class="map-reset" id="mapReset" type="button">
+              Vista completa
+            </button>
+          </div>
+        </div>
+        <article class="panel replay-library">
+          <div class="replay-library-copy">
+            <span class="eyebrow">ARCHIVIO SESSIONI</span>
+            <h2>Simulazione completa</h2>
+            <p>Scegli un Gran Premio e una sessione passata.</p>
+          </div>
+          <div class="replay-selectors">
+            <label>STAGIONE<select id="mapYearSelect"></select></label>
+            <label>GRAN PREMIO<select id="mapMeetingSelect"></select></label>
+            <label>SESSIONE<select id="mapSessionSelect"></select></label>
+          </div>
         </article>
-
-        <div class="tv-right-column">
-          <article class="tv-card tv-battle-card">
-            <div class="tv-card-head"><div><span>BATTLE TRACKER</span><h2>Battaglia principale</h2></div><b id="tvBattleCount">0 DUELLI</b></div>
-            <div id="tvMainBattle" class="tv-main-battle"><div class="tv-empty">Nessuna battaglia attiva</div></div>
-            <div id="tvBattleQueue" class="tv-battle-queue"></div>
-          </article>
-
-          <article class="tv-card tv-control-card">
-            <div class="tv-card-head"><div><span>RACE CONTROL</span><h2>Ultimi eventi</h2></div><b id="tvControlCount">0 EVENTI</b></div>
-            <div id="tvControlFeed" class="tv-control-feed"><div class="tv-empty">Pista libera</div></div>
-          </article>
-        </div>
-      </div>
-
-      <footer class="tv-footer">
-        <div><i></i><span id="tvConnection">OPENF1 CONNECTED</span></div>
-        <p>F1 PULSE · MODALITÀ SECONDO SCHERMO</p>
-        <span id="tvFooterTime">—</span>
-      </footer>
-    </section>
-
-    <section class="view" id="trackmapView">
-      <div class="page-title map-page-title">
-        <div><span class="eyebrow">SESSION REPLAY & LIVE POSITION</span><h1>Track Map</h1><p>Rivivi ogni sessione dall'inizio alla fine oppure segui le monoposto in diretta.</p></div>
-        <div class="map-controls">
-          <label class="driver-picker">SEGUI PILOTA<select id="mapDriver"><option value="all">Tutta la griglia</option></select></label>
-          <button class="map-reset" id="mapReset" type="button">Vista completa</button>
-        </div>
-      </div>
-      <article class="panel replay-library">
-        <div class="replay-library-copy"><span class="eyebrow">ARCHIVIO SESSIONI</span><h2>Simulazione completa</h2><p>Scegli un Gran Premio e una sessione passata.</p></div>
-        <div class="replay-selectors">
-          <label>STAGIONE<select id="mapYearSelect"></select></label>
-          <label>GRAN PREMIO<select id="mapMeetingSelect"></select></label>
-          <label>SESSIONE<select id="mapSessionSelect"></select></label>
-        </div>
-      </article>
-      <div class="track-map-layout">
-        <article class="panel track-map-panel">
-          <div class="map-statusbar">
-            <div><i id="mapLiveDot"></i><span id="mapStatus">IN ATTESA DEI DATI</span><small id="mapTimestamp">—</small></div>
-            <div class="map-legend"><span><i class="legend-car"></i> MONOPOSTO</span><span><i class="legend-battle"></i> BATTAGLIA</span><span><i class="legend-yellow"></i> SETTORE SEGNALATO</span></div>
-          </div>
-          <div class="track-map-stage" id="trackMapStage">
-            <svg id="trackMap" viewBox="0 0 1000 620" role="img" aria-label="Mappa animata delle monoposto sul circuito">
-              <defs>
-                <filter id="trackGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-                <filter id="carGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-              </defs>
-              <g id="trackShape"></g>
-              <g id="trackAlerts"></g>
-              <g id="battleLinks"></g>
-              <g id="carMarkers"></g>
-            </svg>
-            <div class="map-empty" id="mapEmpty"><strong>Preparazione mappa</strong><span>Caricamento coordinate OpenF1…</span></div>
-          </div>
-          <div class="replay-console">
-            <div class="replay-transport">
-              <button id="mapPlayPause" class="replay-play" type="button" aria-label="Avvia simulazione">▶</button>
-              <div class="replay-clock"><strong id="mapElapsed">00:00:00</strong><span id="mapDuration">/ 00:00:00</span></div>
-              <div class="replay-speeds" aria-label="Velocità simulazione">
-                <button type="button" class="active" data-speed="1">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="5">5×</button><button type="button" data-speed="10">10×</button>
+        <div class="track-map-layout">
+          <article class="panel track-map-panel">
+            <div class="map-statusbar">
+              <div>
+                <i id="mapLiveDot"></i
+                ><span id="mapStatus">IN ATTESA DEI DATI</span
+                ><small id="mapTimestamp">—</small>
+              </div>
+              <div class="map-legend">
+                <span><i class="legend-car"></i> MONOPOSTO</span
+                ><span><i class="legend-battle"></i> BATTAGLIA</span
+                ><span><i class="legend-yellow"></i> SETTORE SEGNALATO</span>
               </div>
             </div>
-            <div class="replay-timeline-row">
-              <span id="mapMode">REPLAY SESSIONE</span>
-              <input id="mapSeek" type="range" min="0" max="1000" value="0" aria-label="Posizione nella sessione">
-              <span id="mapLap">GIRO —</span>
+            <div class="track-map-stage" id="trackMapStage">
+              <svg
+                id="trackMap"
+                viewBox="0 0 1000 620"
+                role="img"
+                aria-label="Mappa animata delle monoposto sul circuito"
+              >
+                <defs>
+                  <filter id="trackGlow">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <filter id="carGlow">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <g id="trackShape"></g>
+                <g id="trackAlerts"></g>
+                <g id="battleLinks"></g>
+                <g id="carMarkers"></g>
+              </svg>
+              <div class="map-empty" id="mapEmpty">
+                <strong>Preparazione mappa</strong
+                ><span>Caricamento coordinate OpenF1…</span>
+              </div>
             </div>
-            <div class="replay-buffer"><i id="mapBuffer"></i><em id="mapProgress"></em></div>
-            <div class="replay-meta"><span id="mapSessionStart">INIZIO —</span><span id="mapSampleCount">0 PUNTI NEL BUFFER</span><span id="mapSessionEnd">FINE —</span></div>
+            <div class="replay-console">
+              <div class="replay-transport">
+                <button
+                  id="mapPlayPause"
+                  class="replay-play"
+                  type="button"
+                  aria-label="Avvia simulazione"
+                >
+                  ▶
+                </button>
+                <div class="replay-clock">
+                  <strong id="mapElapsed">00:00:00</strong
+                  ><span id="mapDuration">/ 00:00:00</span>
+                </div>
+                <div class="replay-speeds" aria-label="Velocità simulazione">
+                  <button type="button" class="active" data-speed="1">1×</button
+                  ><button type="button" data-speed="2">2×</button
+                  ><button type="button" data-speed="5">5×</button
+                  ><button type="button" data-speed="10">10×</button>
+                </div>
+              </div>
+              <div class="replay-timeline-row">
+                <span id="mapMode">REPLAY SESSIONE</span>
+                <div class="replay-range-wrap">
+                  <input
+                    id="mapSeek"
+                    type="range"
+                    min="0"
+                    max="1000"
+                    value="0"
+                    aria-label="Posizione nella sessione"
+                  />
+                  <div
+                    id="replayMarkers"
+                    class="replay-markers"
+                    aria-hidden="true"
+                  ></div>
+                </div>
+                <span id="mapLap">GIRO —</span>
+              </div>
+              <div class="replay-buffer">
+                <i id="mapBuffer"></i><em id="mapProgress"></em>
+              </div>
+              <div class="replay-meta">
+                <span id="mapSessionStart">INIZIO —</span
+                ><span id="mapSampleCount">0 PUNTI NEL BUFFER</span
+                ><span id="mapSessionEnd">FINE —</span>
+              </div>
+            </div>
+          </article>
+          <aside class="map-side-stack">
+            <article class="panel map-insight-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">DUELLI IN PISTA</span>
+                  <h2>Battaglie</h2>
+                </div>
+                <span class="data-count" id="mapBattleCount">0 ATTIVE</span>
+              </div>
+              <div class="map-battle-list" id="mapBattleList">
+                <div class="empty">Nessuna battaglia rilevata</div>
+              </div>
+            </article>
+            <article class="panel map-insight-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">TRACK STATUS</span>
+                  <h2>Bandiere & incidenti</h2>
+                </div>
+                <span class="data-count" id="mapAlertCount">0 EVENTI</span>
+              </div>
+              <div class="map-alert-list" id="mapAlertList">
+                <div class="empty">Pista libera</div>
+              </div>
+            </article>
+          </aside>
+        </div>
+        <div class="replay-studio-grid">
+          <article class="panel unified-timeline-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">UNIFIED TIMELINE</span>
+                <h2>Tutto nello stesso istante</h2>
+              </div>
+              <span class="data-count" id="timelineCount">0 EVENTI</span>
+            </div>
+            <div
+              class="timeline-filters"
+              role="group"
+              aria-label="Filtri timeline"
+            >
+              <button type="button" class="active" data-timeline-filter="all">
+                Tutto</button
+              ><button type="button" data-timeline-filter="key">
+                Momenti chiave</button
+              ><button type="button" data-timeline-filter="radio">Radio</button
+              ><button type="button" data-timeline-filter="control">
+                Race Control
+              </button>
+            </div>
+            <div id="unifiedTimeline" class="unified-timeline">
+              <div class="empty">Timeline in preparazione</div>
+            </div>
+          </article>
+          <article class="panel replay-sync-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">SYNC MONITOR</span>
+                <h2 id="syncDriverName">Telemetria sincronizzata</h2>
+              </div>
+              <span class="data-count" id="syncClock">—</span>
+            </div>
+            <div class="sync-telemetry">
+              <div>
+                <span>VELOCITÀ</span><strong id="syncSpeed">—</strong
+                ><small>KM/H</small>
+              </div>
+              <div>
+                <span>RPM</span><strong id="syncRpm">—</strong
+                ><small>GIRI/MIN</small>
+              </div>
+              <div>
+                <span>MARCIA</span><strong id="syncGear">—</strong
+                ><small>GEAR</small>
+              </div>
+            </div>
+            <div class="sync-input">
+              <span>THROTTLE <b id="syncThrottleValue">—%</b></span
+              ><i><em id="syncThrottle"></em></i
+              ><span>BRAKE <b id="syncBrakeValue">—%</b></span
+              ><i><em id="syncBrake"></em></i>
+            </div>
+            <div class="sync-event" id="syncEvent">
+              <span>IN QUESTO MOMENTO</span><b>Nessun evento vicino</b
+              ><small>La timeline seguirà il replay.</small>
+            </div>
+            <audio id="syncRadio" controls preload="none" hidden></audio>
+          </article>
+          <article class="panel replay-moments-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">DIRECTOR'S CUT</span>
+                <h2>Momenti & bookmark</h2>
+              </div>
+              <button id="addReplayBookmark" type="button">＋ Bookmark</button>
+            </div>
+            <div id="replayMoments" class="replay-moments">
+              <div class="empty">Nessun momento salvato</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="timingView">
+        <div class="page-title">
+          <div>
+            <span class="eyebrow">CRONOMETRAGGIO</span>
+            <h1>Live Timing</h1>
+            <p>Posizioni, intervalli, risultati e giri per ogni pilota.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>POS</th>
+                  <th>PILOTA</th>
+                  <th>INTERVALLO</th>
+                  <th>GAP LEADER</th>
+                  <th>ULTIMO GIRO</th>
+                  <th>BEST</th>
+                </tr>
+              </thead>
+              <tbody id="timingBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="telemetryView">
+        <div class="page-title">
+          <div>
+            <span class="eyebrow">3.7 HZ CAR DATA</span>
+            <h1>Telemetria</h1>
+            <p>Velocità, giri motore, acceleratore, freno, marcia e DRS.</p>
+          </div>
+          <label class="driver-picker"
+            >PILOTA<select id="telemetryDriver"></select
+          ></label>
+        </div>
+        <div class="telemetry-grid">
+          <article class="panel gauge-card">
+            <span>VELOCITÀ</span>
+            <div class="gauge">
+              <strong id="telSpeed">—</strong><small>KM/H</small>
+            </div>
+          </article>
+          <article class="panel gauge-card">
+            <span>REGIME MOTORE</span>
+            <div class="gauge">
+              <strong id="telRpm">—</strong><small>RPM</small>
+            </div>
+          </article>
+          <article class="panel gauge-card">
+            <span>MARCIA</span>
+            <div class="gauge">
+              <strong id="telGear">—</strong><small>GEAR</small>
+            </div>
+          </article>
+          <article class="panel inputs-card">
+            <div>
+              <span>THROTTLE</span><b id="telThrottle">—%</b
+              ><i><em id="throttleBar"></em></i>
+            </div>
+            <div>
+              <span>BRAKE</span><b id="telBrake">—%</b
+              ><i><em id="brakeBar"></em></i>
+            </div>
+            <div>
+              <span>DRS</span><b id="telDrs">—</b><i><em id="drsBar"></em></i>
+            </div>
+          </article>
+        </div>
+        <article class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">STORICO CAMPIONI</span>
+              <h2>Velocità nel tempo</h2>
+            </div>
+            <span id="sampleCount" class="data-count">0 CAMPIONI</span>
+          </div>
+          <svg
+            id="telemetryChart"
+            viewBox="0 0 1000 260"
+            preserveAspectRatio="none"
+            aria-label="Grafico telemetria"
+          ></svg>
+        </article>
+      </section>
+
+      <section class="view" id="comparisonView">
+        <div class="page-title comparison-page-title">
+          <div>
+            <span class="eyebrow">HEAD TO HEAD TELEMETRY</span>
+            <h1>Confronto piloti</h1>
+            <p>Miglior giro, settori, velocità e input di guida sovrapposti.</p>
+          </div>
+          <div class="comparison-pickers">
+            <label class="driver-picker"
+              >PILOTA A<select id="compareDriverA"></select
+            ></label>
+            <span>VS</span>
+            <label class="driver-picker"
+              >PILOTA B<select id="compareDriverB"></select
+            ></label>
+            <button id="compareRefresh" type="button">↻ Confronta</button>
+          </div>
+        </div>
+        <div class="comparison-summary" id="comparisonSummary">
+          <article>
+            <span>MIGLIOR GIRO A</span><strong id="compareBestA">—</strong
+            ><small id="compareBestDriverA">Pilota A</small>
+          </article>
+          <article class="comparison-delta-card">
+            <span>DELTA</span><strong id="compareDelta">—</strong
+            ><small id="compareWinner">Confronto giro</small>
+          </article>
+          <article>
+            <span>MIGLIOR GIRO B</span><strong id="compareBestB">—</strong
+            ><small id="compareBestDriverB">Pilota B</small>
+          </article>
+          <article>
+            <span>VELOCITÀ MASSIMA</span><strong id="compareTopSpeed">—</strong
+            ><small id="compareTopSpeedDriver">Speed trace</small>
+          </article>
+        </div>
+        <article class="panel comparison-chart-panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">SPEED TRACE</span>
+              <h2>Velocità sul giro</h2>
+            </div>
+            <div class="comparison-legend">
+              <span
+                ><i id="compareLegendA"></i
+                ><b id="compareLegendNameA">A</b></span
+              ><span
+                ><i id="compareLegendB"></i
+                ><b id="compareLegendNameB">B</b></span
+              >
+            </div>
+          </div>
+          <svg
+            id="comparisonSpeedChart"
+            viewBox="0 0 1100 300"
+            preserveAspectRatio="none"
+            aria-label="Confronto velocità dei piloti"
+          ></svg>
+        </article>
+        <article class="panel ghost-lap-panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">DISTANCE-ALIGNED GHOST LAP</span>
+              <h2>Delta lungo il giro</h2>
+            </div>
+            <span class="data-count" id="ghostDeltaNow">Δ —</span>
+          </div>
+          <svg
+            id="ghostDeltaChart"
+            viewBox="0 0 1100 180"
+            preserveAspectRatio="none"
+            aria-label="Delta del ghost lap lungo la distanza"
+          ></svg>
+          <div class="ghost-scrubber">
+            <span>START</span
+            ><input
+              id="ghostSeek"
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Posizione ghost lap"
+            /><span>FINISH</span>
+          </div>
+          <div class="ghost-readout">
+            <div><span>DISTANZA</span><b id="ghostProgress">0%</b></div>
+            <div><span>VELOCITÀ A</span><b id="ghostSpeedA">—</b></div>
+            <div><span>DELTA</span><b id="ghostDelta">—</b></div>
+            <div><span>VELOCITÀ B</span><b id="ghostSpeedB">—</b></div>
           </div>
         </article>
-        <aside class="map-side-stack">
-          <article class="panel map-insight-panel">
-            <div class="panel-head"><div><span class="eyebrow">DUELLI IN PISTA</span><h2>Battaglie</h2></div><span class="data-count" id="mapBattleCount">0 ATTIVE</span></div>
-            <div class="map-battle-list" id="mapBattleList"><div class="empty">Nessuna battaglia rilevata</div></div>
-          </article>
-          <article class="panel map-insight-panel">
-            <div class="panel-head"><div><span class="eyebrow">TRACK STATUS</span><h2>Bandiere & incidenti</h2></div><span class="data-count" id="mapAlertCount">0 EVENTI</span></div>
-            <div class="map-alert-list" id="mapAlertList"><div class="empty">Pista libera</div></div>
-          </article>
-        </aside>
-      </div>
-    </section>
-
-    <section class="view" id="timingView">
-      <div class="page-title"><div><span class="eyebrow">CRONOMETRAGGIO</span><h1>Live Timing</h1><p>Posizioni, intervalli, risultati e giri per ogni pilota.</p></div></div>
-      <div class="panel"><div class="table-wrap"><table><thead><tr><th>POS</th><th>PILOTA</th><th>INTERVALLO</th><th>GAP LEADER</th><th>ULTIMO GIRO</th><th>BEST</th></tr></thead><tbody id="timingBody"></tbody></table></div></div>
-    </section>
-
-    <section class="view" id="telemetryView">
-      <div class="page-title"><div><span class="eyebrow">3.7 HZ CAR DATA</span><h1>Telemetria</h1><p>Velocità, giri motore, acceleratore, freno, marcia e DRS.</p></div><label class="driver-picker">PILOTA<select id="telemetryDriver"></select></label></div>
-      <div class="telemetry-grid">
-        <article class="panel gauge-card"><span>VELOCITÀ</span><div class="gauge"><strong id="telSpeed">—</strong><small>KM/H</small></div></article>
-        <article class="panel gauge-card"><span>REGIME MOTORE</span><div class="gauge"><strong id="telRpm">—</strong><small>RPM</small></div></article>
-        <article class="panel gauge-card"><span>MARCIA</span><div class="gauge"><strong id="telGear">—</strong><small>GEAR</small></div></article>
-        <article class="panel inputs-card"><div><span>THROTTLE</span><b id="telThrottle">—%</b><i><em id="throttleBar"></em></i></div><div><span>BRAKE</span><b id="telBrake">—%</b><i><em id="brakeBar"></em></i></div><div><span>DRS</span><b id="telDrs">—</b><i><em id="drsBar"></em></i></div></article>
-      </div>
-      <article class="panel chart-panel"><div class="panel-head"><div><span class="eyebrow">STORICO CAMPIONI</span><h2>Velocità nel tempo</h2></div><span id="sampleCount" class="data-count">0 CAMPIONI</span></div><svg id="telemetryChart" viewBox="0 0 1000 260" preserveAspectRatio="none" aria-label="Grafico telemetria"></svg></article>
-    </section>
-
-    <section class="view" id="comparisonView">
-      <div class="page-title comparison-page-title">
-        <div><span class="eyebrow">HEAD TO HEAD TELEMETRY</span><h1>Confronto piloti</h1><p>Miglior giro, settori, velocità e input di guida sovrapposti.</p></div>
-        <div class="comparison-pickers">
-          <label class="driver-picker">PILOTA A<select id="compareDriverA"></select></label>
-          <span>VS</span>
-          <label class="driver-picker">PILOTA B<select id="compareDriverB"></select></label>
-          <button id="compareRefresh" type="button">↻ Confronta</button>
-        </div>
-      </div>
-      <div class="comparison-summary" id="comparisonSummary">
-        <article><span>MIGLIOR GIRO A</span><strong id="compareBestA">—</strong><small id="compareBestDriverA">Pilota A</small></article>
-        <article class="comparison-delta-card"><span>DELTA</span><strong id="compareDelta">—</strong><small id="compareWinner">Confronto giro</small></article>
-        <article><span>MIGLIOR GIRO B</span><strong id="compareBestB">—</strong><small id="compareBestDriverB">Pilota B</small></article>
-        <article><span>VELOCITÀ MASSIMA</span><strong id="compareTopSpeed">—</strong><small id="compareTopSpeedDriver">Speed trace</small></article>
-      </div>
-      <article class="panel comparison-chart-panel">
-        <div class="panel-head"><div><span class="eyebrow">SPEED TRACE</span><h2>Velocità sul giro</h2></div><div class="comparison-legend"><span><i id="compareLegendA"></i><b id="compareLegendNameA">A</b></span><span><i id="compareLegendB"></i><b id="compareLegendNameB">B</b></span></div></div>
-        <svg id="comparisonSpeedChart" viewBox="0 0 1100 300" preserveAspectRatio="none" aria-label="Confronto velocità dei piloti"></svg>
-      </article>
-      <div class="comparison-lower-grid">
-        <article class="panel comparison-input-panel">
-          <div class="panel-head"><div><span class="eyebrow">DRIVER INPUTS</span><h2>Acceleratore e freno</h2></div><span class="data-count">GIRO NORMALIZZATO</span></div>
-          <svg id="comparisonInputChart" viewBox="0 0 1100 220" preserveAspectRatio="none" aria-label="Confronto input acceleratore e freno"></svg>
-        </article>
-        <article class="panel comparison-sector-panel">
-          <div class="panel-head"><div><span class="eyebrow">SECTOR ANALYSIS</span><h2>Settori</h2></div><span class="data-count" id="compareSamples">0 CAMPIONI</span></div>
-          <div id="comparisonSectors" class="comparison-sectors"><div class="empty">Dati non caricati</div></div>
-          <div id="comparisonInsight" class="comparison-insight">Seleziona due piloti per iniziare il confronto.</div>
-        </article>
-      </div>
-    </section>
-
-    <section class="view" id="storyView">
-      <div class="page-title story-page-title">
-        <div><span class="eyebrow">RACE NARRATIVE</span><h1>Cosa sta succedendo?</h1><p>La sessione raccontata attraverso sorpassi, strategie, bandiere e prestazioni.</p></div>
-        <div class="story-live-status"><i></i><div><b id="storyStatus">SESSION STORY</b><small id="storyUpdated">—</small></div></div>
-      </div>
-      <article class="story-hero panel">
-        <div><span class="eyebrow">IN SINTESI</span><h2 id="storyHeadline">La storia della sessione</h2><p id="storySummary">Analisi degli eventi in preparazione.</p></div>
-        <div class="story-hero-stats"><span><b id="storyEventCount">0</b> EVENTI</span><span><b id="storyOvertakeCount">0</b> SORPASSI</span><span><b id="storyPitCount">0</b> PIT STOP</span></div>
-      </article>
-      <div class="story-filters" role="group" aria-label="Filtri Race Story">
-        <button class="active" type="button" data-story-filter="all">Tutto</button>
-        <button type="button" data-story-filter="overtake">Sorpassi</button>
-        <button type="button" data-story-filter="strategy">Strategia</button>
-        <button type="button" data-story-filter="control">Race Control</button>
-        <button type="button" data-story-filter="performance">Performance</button>
-      </div>
-      <div class="story-layout">
-        <article class="panel story-feed-panel">
-          <div class="panel-head"><div><span class="eyebrow">TIMELINE</span><h2>Storia della sessione</h2></div><span class="data-count" id="storyVisibleCount">0 MOMENTI</span></div>
-          <div id="storyFeed" class="story-feed"><div class="empty">Nessun evento narrativo disponibile</div></div>
-        </article>
-        <aside class="story-sidebar">
-          <article class="panel story-now-card">
-            <div class="panel-head"><div><span class="eyebrow">RACE PULSE</span><h2>Situazione attuale</h2></div></div>
-            <div id="storyNow" class="story-now"><div class="empty">Dati in preparazione</div></div>
-          </article>
-          <article class="panel story-key-card">
-            <div class="panel-head"><div><span class="eyebrow">KEY MOMENTS</span><h2>Momenti decisivi</h2></div></div>
-            <div id="storyKeyMoments" class="story-key-moments"><div class="empty">Nessun momento chiave</div></div>
-          </article>
-        </aside>
-      </div>
-    </section>
-
-    <section class="view" id="strategyView">
-      <div class="page-title"><div><span class="eyebrow">RACE STRATEGY</span><h1>Strategia & Pit</h1><p>Stint, mescole, usura gomme e performance ai box.</p></div></div>
-      <article class="panel strategy-lab">
-        <div class="strategy-lab-head"><div><span class="eyebrow">WHAT-IF SIMULATOR</span><h2>Strategy Lab</h2><p>Simula una sosta e stima posizione di rientro, undercut e finestra gomme.</p></div><span class="strategy-model-badge">DATA MODEL · SESSIONE</span></div>
-        <div class="strategy-controls">
-          <label>PILOTA<select id="strategyDriver"></select></label>
-          <label class="strategy-lap-control">GIRO DEL PIT <b id="strategyPitLapValue">—</b><input id="strategyPitLap" type="range" min="1" max="70" value="1"></label>
-          <label>NUOVA MESCOLA<select id="strategyCompound"><option>SOFT</option><option selected>MEDIUM</option><option>HARD</option><option>INTERMEDIATE</option><option>WET</option></select></label>
-          <label>PERDITA PIT<input id="strategyPitLoss" type="number" min="5" max="60" step="0.1" value="22"><span>SECONDI</span></label>
-          <button id="runStrategySimulation" type="button">Simula strategia →</button>
-        </div>
-        <div class="strategy-results">
-          <article><span>RIENTRO PREVISTO</span><strong id="strategyRejoin">—</strong><small id="strategyRejoinDelta">Posizione stimata</small></article>
-          <article><span>UNDERCUT</span><strong id="strategyUndercut">—</strong><small id="strategyUndercutDetail">Avversario davanti</small></article>
-          <article><span>PASSO NUOVA GOMMA</span><strong id="strategyPaceGain">—</strong><small id="strategyPaceDetail">Stima primi giri</small></article>
-          <article><span>FINESTRA GOMMA</span><strong id="strategyTyreWindow">—</strong><small id="strategyTyreDetail">Durata prevista</small></article>
-        </div>
-        <div class="strategy-projection">
-          <div><span>POSIZIONE ATTUALE</span><b id="strategyCurrentPosition">—</b></div><i><em id="strategyPositionBar"></em></i><div><span>POSIZIONE DOPO IL PIT</span><b id="strategyProjectedPosition">—</b></div>
-        </div>
-        <p class="strategy-assumption" id="strategyAssumption">Il modello usa gap, ritmo recente, degrado e perdita reale in pit lane della sessione selezionata.</p>
-      </article>
-      <div class="dashboard-grid"><article class="panel standings-panel"><div class="panel-head"><h2>Stint per pilota</h2></div><div id="stintsTimeline" class="stint-list"></div></article><article class="panel"><div class="panel-head"><h2>Pit stop</h2></div><div class="table-wrap"><table><thead><tr><th>PILOTA</th><th>GIRO</th><th>STOP</th><th>PIT LANE</th></tr></thead><tbody id="pitBody"></tbody></table></div></article></div>
-    </section>
-
-    <section class="view" id="focusView">
-      <div class="page-title focus-page-title">
-        <div><span class="eyebrow">YOUR DRIVER</span><h1>Driver Focus</h1><p>Tutto ciò che riguarda il tuo pilota, in un'unica vista.</p></div>
-        <div class="focus-picker"><label class="driver-picker">PILOTA PREFERITO<select id="focusDriver"></select></label><button id="saveFocusDriver" type="button">★ Salva preferito</button></div>
-      </div>
-      <article class="focus-hero panel" id="focusHero">
-        <div class="focus-identity"><span class="focus-number" id="focusNumber">—</span><div><span class="eyebrow" id="focusTeam">TEAM</span><h2 id="focusName">Seleziona un pilota</h2><p id="focusAcronym">—</p></div></div>
-        <div class="focus-position"><span>POSIZIONE</span><strong id="focusPosition">—</strong><small id="focusPositionStatus">Sessione</small></div>
-        <div class="focus-gap"><span>DISTACCO</span><strong id="focusGap">—</strong><small id="focusInterval">Intervallo</small></div>
-      </article>
-      <div class="focus-kpis">
-        <article><span>ULTIMO GIRO</span><strong id="focusLastLap">—</strong><small id="focusLastLapNumber">Cronologia</small></article>
-        <article><span>MIGLIOR GIRO</span><strong id="focusBestLap">—</strong><small id="focusBestLapNumber">Performance</small></article>
-        <article><span>GOMMA</span><strong id="focusTyre">—</strong><small id="focusTyreAge">Stint attuale</small></article>
-        <article><span>DEGRADO</span><strong id="focusDegradation">—</strong><small>Trend ritmo recente</small></article>
-      </div>
-      <div class="focus-layout">
-        <article class="panel focus-laps-panel">
-          <div class="panel-head"><div><span class="eyebrow">LAP PERFORMANCE</span><h2>Andamento tempi sul giro</h2></div><span class="data-count" id="focusLapCount">0 GIRI</span></div>
-          <svg id="focusLapChart" viewBox="0 0 1000 280" preserveAspectRatio="none" aria-label="Tempi sul giro del pilota"></svg>
-        </article>
-        <aside class="focus-side">
-          <article class="panel focus-rivals-panel">
-            <div class="panel-head"><div><span class="eyebrow">AROUND YOU</span><h2>Avversari vicini</h2></div></div>
-            <div id="focusRivals" class="focus-rivals"><div class="empty">Nessun avversario disponibile</div></div>
-          </article>
-          <article class="panel focus-events-panel">
-            <div class="panel-head"><div><span class="eyebrow">DRIVER EVENTS</span><h2>Eventi del pilota</h2></div><span class="data-count" id="focusEventCount">0 EVENTI</span></div>
-            <div id="focusEvents" class="focus-events"><div class="empty">Nessun evento</div></div>
-          </article>
-        </aside>
-      </div>
-    </section>
-
-    <section class="view" id="predictionsView">
-      <div class="page-title prediction-page-title">
-        <div><span class="eyebrow">RACE PREDICTIONS</span><h1>Prediction Game</h1><p>Fai i tuoi pronostici e scopri il punteggio al termine della sessione.</p></div>
-        <div class="prediction-session"><span id="predictionEvent">GRAN PREMIO</span><b id="predictionSession">SESSIONE</b><small id="predictionLockState">PRONOSTICI LOCALI</small></div>
-      </div>
-      <div class="prediction-layout">
-        <article class="panel prediction-form-panel">
-          <div class="panel-head"><div><span class="eyebrow">YOUR PICKS</span><h2>I tuoi pronostici</h2></div><span class="data-count">SALVATI NEL BROWSER</span></div>
-          <div class="prediction-form">
-            <fieldset class="prediction-podium"><legend>PODIO ESATTO</legend><label><span>1°</span><select id="predictionP1"></select></label><label><span>2°</span><select id="predictionP2"></select></label><label><span>3°</span><select id="predictionP3"></select></label></fieldset>
-            <div class="prediction-grid">
-              <label><span>GIRO PIÙ VELOCE</span><select id="predictionFastest"></select></label>
-              <label><span>PRIMO RITIRATO</span><select id="predictionDnf"></select></label>
-              <label><span>PIÙ POSIZIONI GUADAGNATE</span><select id="predictionGainer"></select></label>
-              <label><span>NUMERO SAFETY CAR</span><input id="predictionSafetyCars" type="number" min="0" max="10" value="1"></label>
+        <div class="comparison-lower-grid">
+          <article class="panel comparison-input-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">DRIVER INPUTS</span>
+                <h2>Acceleratore e freno</h2>
+              </div>
+              <span class="data-count">GIRO NORMALIZZATO</span>
             </div>
-            <div class="prediction-actions"><button id="resetPredictions" type="button">Reset</button><button id="savePredictions" class="primary" type="button">Salva pronostici →</button></div>
+            <svg
+              id="comparisonInputChart"
+              viewBox="0 0 1100 220"
+              preserveAspectRatio="none"
+              aria-label="Confronto input acceleratore e freno"
+            ></svg>
+          </article>
+          <article class="panel comparison-sector-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">SECTOR ANALYSIS</span>
+                <h2>Settori</h2>
+              </div>
+              <span class="data-count" id="compareSamples">0 CAMPIONI</span>
+            </div>
+            <div id="comparisonSectors" class="comparison-sectors">
+              <div class="empty">Dati non caricati</div>
+            </div>
+            <div id="comparisonInsight" class="comparison-insight">
+              Seleziona due piloti per iniziare il confronto.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="storyView">
+        <div class="page-title story-page-title">
+          <div>
+            <span class="eyebrow">RACE NARRATIVE</span>
+            <h1>Cosa sta succedendo?</h1>
+            <p>
+              La sessione raccontata attraverso sorpassi, strategie, bandiere e
+              prestazioni.
+            </p>
+          </div>
+          <div class="story-live-status">
+            <i></i>
+            <div>
+              <b id="storyStatus">SESSION STORY</b
+              ><small id="storyUpdated">—</small>
+            </div>
+          </div>
+        </div>
+        <article class="story-hero panel">
+          <div>
+            <span class="eyebrow">IN SINTESI</span>
+            <h2 id="storyHeadline">La storia della sessione</h2>
+            <p id="storySummary">Analisi degli eventi in preparazione.</p>
+          </div>
+          <div class="story-hero-stats">
+            <span><b id="storyEventCount">0</b> EVENTI</span
+            ><span><b id="storyOvertakeCount">0</b> SORPASSI</span
+            ><span><b id="storyPitCount">0</b> PIT STOP</span>
           </div>
         </article>
-        <aside class="panel prediction-score-panel">
-          <div class="panel-head"><div><span class="eyebrow">SCORE CARD</span><h2>Il tuo risultato</h2></div><span class="data-count" id="predictionScoreStatus">IN ATTESA</span></div>
-          <div class="prediction-score"><strong id="predictionScore">—</strong><span>/ 58 PUNTI</span><p id="predictionVerdict">Salva un pronostico per questa sessione.</p></div>
-          <div id="predictionBreakdown" class="prediction-breakdown"><div class="empty">Nessun punteggio disponibile</div></div>
-        </aside>
-      </div>
-      <article class="panel prediction-rules">
-        <div><span class="eyebrow">COME SI GIOCA</span><h2>Regole punteggio</h2></div>
-        <ul><li><b>10 pt</b> per ogni posizione del podio esatta</li><li><b>3 pt</b> se il pilota è sul podio ma nella posizione sbagliata</li><li><b>8 pt</b> giro veloce</li><li><b>7 pt</b> primo ritirato</li><li><b>7 pt</b> maggior rimonta</li><li><b>6 pt</b> numero Safety Car</li></ul>
-      </article>
-    </section>
-
-    <section class="view" id="radioView">
-      <div class="page-title radio-page-title">
-        <div><span class="eyebrow">SYNCHRONIZED COMMS</span><h1>Team Radio</h1><p>Ascolta le comunicazioni e apri il replay nell'istante esatto.</p></div>
-        <div class="radio-tools"><label class="driver-picker">PILOTA<select id="radioDriver"><option value="all">Tutti i piloti</option></select></label><button id="reloadRadios" type="button">↻ Aggiorna radio</button></div>
-      </div>
-      <article class="panel radio-player-card">
-        <div class="radio-player-driver"><span class="radio-player-number" id="radioPlayerNumber">—</span><div><span class="eyebrow" id="radioPlayerTeam">TEAM RADIO</span><h2 id="radioPlayerName">Seleziona una comunicazione</h2><p id="radioPlayerContext">Timeline della sessione</p></div></div>
-        <div class="radio-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <audio id="radioAudio" controls preload="none"></audio>
-        <button id="radioOpenReplay" type="button" disabled>◎ Apri nel replay</button>
-      </article>
-      <div class="radio-session-line"><span id="radioSessionStart">INIZIO —</span><i><em id="radioTimelineProgress"></em></i><span id="radioSessionEnd">FINE —</span></div>
-      <div class="radio-layout">
-        <article class="panel radio-list-panel">
-          <div class="panel-head"><div><span class="eyebrow">SESSION TIMELINE</span><h2>Comunicazioni pubblicate</h2></div><span class="data-count" id="radioCount">0 RADIO</span></div>
-          <div id="radioList" class="radio-list"><div class="empty">Caricamento Team Radio…</div></div>
-        </article>
-        <aside class="radio-sidebar">
-          <article class="panel radio-stats-panel">
-            <div class="panel-head"><div><span class="eyebrow">RADIO STATS</span><h2>Sessione</h2></div></div>
-            <div class="radio-stats"><div><span>COMUNICAZIONI</span><b id="radioTotal">0</b></div><div><span>PILOTI</span><b id="radioDriversCount">0</b></div><div><span>ULTIMA RADIO</span><b id="radioLatest">—</b></div><div><span>SESSIONE</span><b id="radioSessionName">—</b></div></div>
-          </article>
-          <article class="panel radio-context-panel">
-            <div class="panel-head"><div><span class="eyebrow">SYNC CONTEXT</span><h2>Contesto</h2></div></div>
-            <div id="radioContext" class="radio-context"><div class="empty">Seleziona una radio</div></div>
-          </article>
-        </aside>
-      </div>
-    </section>
-
-    <section class="view" id="championshipView">
-      <div class="page-title"><div><span class="eyebrow">SEASON PULSE</span><h1>Campionati</h1><p>Classifica piloti e costruttori alla sessione selezionata.</p></div></div>
-      <div class="champ-grid"><article class="panel"><div class="panel-head"><h2>Piloti</h2><span class="beta">BETA</span></div><div id="driverChamp" class="rank-list"></div></article><article class="panel"><div class="panel-head"><h2>Costruttori</h2><span class="beta">BETA</span></div><div id="teamChamp" class="rank-list"></div></article></div>
-    </section>
-
-    <section class="view" id="explorerView">
-      <div class="page-title"><div><span class="eyebrow">OPENF1 API</span><h1>Data Explorer</h1><p>Interroga ogni risorsa, combina filtri e ispeziona i dati grezzi.</p></div><div class="export-actions"><button id="downloadJson">↓ JSON</button><button id="downloadCsv">↓ CSV</button></div></div>
-      <div class="explorer-layout">
-        <aside class="endpoint-list" id="endpointList"></aside>
-        <div class="explorer-main">
-          <article class="query-builder"><div class="endpoint-title"><span>GET</span><code>https://api.openf1.org/v1/<b id="endpointName">laps</b></code></div><p id="endpointDescription"></p><div id="filterRows" class="filter-rows"></div><div class="query-actions"><button id="addFilter">+ Aggiungi filtro</button><button class="primary" id="runQuery">Esegui richiesta →</button></div></article>
-          <article class="panel response-panel"><div class="panel-head"><div><span class="eyebrow">RISPOSTA API</span><h2 id="responseTitle">Nessuna richiesta</h2></div><span id="responseMeta" class="data-count">—</span></div><div class="table-wrap"><table id="responseTable"></table></div><pre id="rawResponse" hidden></pre></article>
+        <div class="story-filters" role="group" aria-label="Filtri Race Story">
+          <button class="active" type="button" data-story-filter="all">
+            Tutto
+          </button>
+          <button type="button" data-story-filter="overtake">Sorpassi</button>
+          <button type="button" data-story-filter="strategy">Strategia</button>
+          <button type="button" data-story-filter="control">
+            Race Control
+          </button>
+          <button type="button" data-story-filter="performance">
+            Performance
+          </button>
         </div>
-      </div>
-    </section>
-  </main>
+        <div class="story-layout">
+          <article class="panel story-feed-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">TIMELINE</span>
+                <h2>Storia della sessione</h2>
+              </div>
+              <span class="data-count" id="storyVisibleCount">0 MOMENTI</span>
+            </div>
+            <div id="storyFeed" class="story-feed">
+              <div class="empty">Nessun evento narrativo disponibile</div>
+            </div>
+          </article>
+          <aside class="story-sidebar">
+            <article class="panel story-now-card">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">RACE PULSE</span>
+                  <h2>Situazione attuale</h2>
+                </div>
+              </div>
+              <div id="storyNow" class="story-now">
+                <div class="empty">Dati in preparazione</div>
+              </div>
+            </article>
+            <article class="panel story-key-card">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">KEY MOMENTS</span>
+                  <h2>Momenti decisivi</h2>
+                </div>
+              </div>
+              <div id="storyKeyMoments" class="story-key-moments">
+                <div class="empty">Nessun momento chiave</div>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </section>
 
-  <div class="toast" id="toast"></div>
-  <dialog id="settingsDialog"><form method="dialog"><div class="dialog-head"><div><span class="eyebrow">CONNESSIONE</span><h2>Impostazioni OpenF1</h2></div><button value="cancel" aria-label="Chiudi">×</button></div><p>I dati storici sono gratuiti. Per accedere al live inserisci un access token OpenF1; resta salvato solo in questa scheda.</p><label>ACCESS TOKEN<input id="tokenInput" type="password" placeholder="Bearer token"></label><div class="dialog-actions"><button value="cancel">Annulla</button><button class="primary" id="saveSettings" value="default">Salva</button></div></form></dialog>
-  <script type="module" src="/app.js"></script>
-</body>
+      <section class="view" id="strategyView">
+        <div class="page-title">
+          <div>
+            <span class="eyebrow">RACE STRATEGY</span>
+            <h1>Strategia & Pit</h1>
+            <p>Stint, mescole, usura gomme e performance ai box.</p>
+          </div>
+        </div>
+        <article class="panel strategy-lab">
+          <div class="strategy-lab-head">
+            <div>
+              <span class="eyebrow">WHAT-IF SIMULATOR</span>
+              <h2>Strategy Lab</h2>
+              <p>
+                Simula una sosta e stima posizione di rientro, undercut e
+                finestra gomme.
+              </p>
+            </div>
+            <span class="strategy-model-badge">DATA MODEL · SESSIONE</span>
+          </div>
+          <div class="strategy-controls">
+            <label>PILOTA<select id="strategyDriver"></select></label>
+            <label class="strategy-lap-control"
+              >GIRO DEL PIT <b id="strategyPitLapValue">—</b
+              ><input
+                id="strategyPitLap"
+                type="range"
+                min="1"
+                max="70"
+                value="1"
+            /></label>
+            <label
+              >NUOVA MESCOLA<select id="strategyCompound">
+                <option>SOFT</option>
+                <option selected>MEDIUM</option>
+                <option>HARD</option>
+                <option>INTERMEDIATE</option>
+                <option>WET</option>
+              </select></label
+            >
+            <label
+              >PERDITA PIT<input
+                id="strategyPitLoss"
+                type="number"
+                min="5"
+                max="60"
+                step="0.1"
+                value="22"
+              /><span>SECONDI</span></label
+            >
+            <button id="runStrategySimulation" type="button">
+              Simula strategia →
+            </button>
+          </div>
+          <div class="strategy-results">
+            <article>
+              <span>RIENTRO PREVISTO</span><strong id="strategyRejoin">—</strong
+              ><small id="strategyRejoinDelta">Posizione stimata</small>
+            </article>
+            <article>
+              <span>UNDERCUT</span><strong id="strategyUndercut">—</strong
+              ><small id="strategyUndercutDetail">Avversario davanti</small>
+            </article>
+            <article>
+              <span>PASSO NUOVA GOMMA</span
+              ><strong id="strategyPaceGain">—</strong
+              ><small id="strategyPaceDetail">Stima primi giri</small>
+            </article>
+            <article>
+              <span>FINESTRA GOMMA</span
+              ><strong id="strategyTyreWindow">—</strong
+              ><small id="strategyTyreDetail">Durata prevista</small>
+            </article>
+          </div>
+          <div class="strategy-projection">
+            <div>
+              <span>POSIZIONE ATTUALE</span
+              ><b id="strategyCurrentPosition">—</b>
+            </div>
+            <i><em id="strategyPositionBar"></em></i>
+            <div>
+              <span>POSIZIONE DOPO IL PIT</span
+              ><b id="strategyProjectedPosition">—</b>
+            </div>
+          </div>
+          <p class="strategy-assumption" id="strategyAssumption">
+            Il modello usa gap, ritmo recente, degrado e perdita reale in pit
+            lane della sessione selezionata.
+          </p>
+        </article>
+        <div class="dashboard-grid">
+          <article class="panel standings-panel">
+            <div class="panel-head"><h2>Stint per pilota</h2></div>
+            <div id="stintsTimeline" class="stint-list"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h2>Pit stop</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>PILOTA</th>
+                    <th>GIRO</th>
+                    <th>STOP</th>
+                    <th>PIT LANE</th>
+                  </tr>
+                </thead>
+                <tbody id="pitBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="focusView">
+        <div class="page-title focus-page-title">
+          <div>
+            <span class="eyebrow">YOUR DRIVER</span>
+            <h1>Driver Focus</h1>
+            <p>Tutto ciò che riguarda il tuo pilota, in un'unica vista.</p>
+          </div>
+          <div class="focus-picker">
+            <label class="driver-picker"
+              >PILOTA PREFERITO<select id="focusDriver"></select></label
+            ><button id="saveFocusDriver" type="button">
+              ★ Salva preferito
+            </button>
+          </div>
+        </div>
+        <article class="focus-hero panel" id="focusHero">
+          <div class="focus-identity">
+            <span class="focus-number" id="focusNumber">—</span>
+            <div>
+              <span class="eyebrow" id="focusTeam">TEAM</span>
+              <h2 id="focusName">Seleziona un pilota</h2>
+              <p id="focusAcronym">—</p>
+            </div>
+          </div>
+          <div class="focus-position">
+            <span>POSIZIONE</span><strong id="focusPosition">—</strong
+            ><small id="focusPositionStatus">Sessione</small>
+          </div>
+          <div class="focus-gap">
+            <span>DISTACCO</span><strong id="focusGap">—</strong
+            ><small id="focusInterval">Intervallo</small>
+          </div>
+        </article>
+        <div class="focus-kpis">
+          <article>
+            <span>ULTIMO GIRO</span><strong id="focusLastLap">—</strong
+            ><small id="focusLastLapNumber">Cronologia</small>
+          </article>
+          <article>
+            <span>MIGLIOR GIRO</span><strong id="focusBestLap">—</strong
+            ><small id="focusBestLapNumber">Performance</small>
+          </article>
+          <article>
+            <span>GOMMA</span><strong id="focusTyre">—</strong
+            ><small id="focusTyreAge">Stint attuale</small>
+          </article>
+          <article>
+            <span>DEGRADO</span><strong id="focusDegradation">—</strong
+            ><small>Trend ritmo recente</small>
+          </article>
+        </div>
+        <div class="focus-layout">
+          <article class="panel focus-laps-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">LAP PERFORMANCE</span>
+                <h2>Andamento tempi sul giro</h2>
+              </div>
+              <span class="data-count" id="focusLapCount">0 GIRI</span>
+            </div>
+            <svg
+              id="focusLapChart"
+              viewBox="0 0 1000 280"
+              preserveAspectRatio="none"
+              aria-label="Tempi sul giro del pilota"
+            ></svg>
+          </article>
+          <aside class="focus-side">
+            <article class="panel focus-rivals-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">AROUND YOU</span>
+                  <h2>Avversari vicini</h2>
+                </div>
+              </div>
+              <div id="focusRivals" class="focus-rivals">
+                <div class="empty">Nessun avversario disponibile</div>
+              </div>
+            </article>
+            <article class="panel focus-events-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">DRIVER EVENTS</span>
+                  <h2>Eventi del pilota</h2>
+                </div>
+                <span class="data-count" id="focusEventCount">0 EVENTI</span>
+              </div>
+              <div id="focusEvents" class="focus-events">
+                <div class="empty">Nessun evento</div>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="predictionsView">
+        <div class="page-title prediction-page-title">
+          <div>
+            <span class="eyebrow">RACE PREDICTIONS</span>
+            <h1>Prediction Game</h1>
+            <p>
+              Fai i tuoi pronostici e scopri il punteggio al termine della
+              sessione.
+            </p>
+          </div>
+          <div class="prediction-session">
+            <span id="predictionEvent">GRAN PREMIO</span
+            ><b id="predictionSession">SESSIONE</b
+            ><small id="predictionLockState">PRONOSTICI LOCALI</small>
+          </div>
+        </div>
+        <div class="prediction-layout">
+          <article class="panel prediction-form-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">YOUR PICKS</span>
+                <h2>I tuoi pronostici</h2>
+              </div>
+              <span class="data-count">SALVATI NEL BROWSER</span>
+            </div>
+            <div class="prediction-form">
+              <fieldset class="prediction-podium">
+                <legend>PODIO ESATTO</legend>
+                <label
+                  ><span>1°</span
+                  ><select id="predictionP1"></select></label
+                ><label
+                  ><span>2°</span
+                  ><select id="predictionP2"></select></label
+                ><label
+                  ><span>3°</span
+                  ><select id="predictionP3"></select
+                ></label>
+              </fieldset>
+              <div class="prediction-grid">
+                <label
+                  ><span>GIRO PIÙ VELOCE</span
+                  ><select id="predictionFastest"></select
+                ></label>
+                <label
+                  ><span>PRIMO RITIRATO</span
+                  ><select id="predictionDnf"></select
+                ></label>
+                <label
+                  ><span>PIÙ POSIZIONI GUADAGNATE</span
+                  ><select id="predictionGainer"></select
+                ></label>
+                <label
+                  ><span>NUMERO SAFETY CAR</span
+                  ><input
+                    id="predictionSafetyCars"
+                    type="number"
+                    min="0"
+                    max="10"
+                    value="1"
+                /></label>
+              </div>
+              <div class="prediction-actions">
+                <button id="resetPredictions" type="button">Reset</button
+                ><button id="savePredictions" class="primary" type="button">
+                  Salva pronostici →
+                </button>
+              </div>
+            </div>
+          </article>
+          <aside class="panel prediction-score-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">SCORE CARD</span>
+                <h2>Il tuo risultato</h2>
+              </div>
+              <span class="data-count" id="predictionScoreStatus"
+                >IN ATTESA</span
+              >
+            </div>
+            <div class="prediction-score">
+              <strong id="predictionScore">—</strong><span>/ 58 PUNTI</span>
+              <p id="predictionVerdict">
+                Salva un pronostico per questa sessione.
+              </p>
+            </div>
+            <div id="predictionBreakdown" class="prediction-breakdown">
+              <div class="empty">Nessun punteggio disponibile</div>
+            </div>
+          </aside>
+        </div>
+        <article class="panel prediction-rules">
+          <div>
+            <span class="eyebrow">COME SI GIOCA</span>
+            <h2>Regole punteggio</h2>
+          </div>
+          <ul>
+            <li><b>10 pt</b> per ogni posizione del podio esatta</li>
+            <li>
+              <b>3 pt</b> se il pilota è sul podio ma nella posizione sbagliata
+            </li>
+            <li><b>8 pt</b> giro veloce</li>
+            <li><b>7 pt</b> primo ritirato</li>
+            <li><b>7 pt</b> maggior rimonta</li>
+            <li><b>6 pt</b> numero Safety Car</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="view" id="radioView">
+        <div class="page-title radio-page-title">
+          <div>
+            <span class="eyebrow">SYNCHRONIZED COMMS</span>
+            <h1>Team Radio</h1>
+            <p>
+              Ascolta le comunicazioni e apri il replay nell'istante esatto.
+            </p>
+          </div>
+          <div class="radio-tools">
+            <label class="driver-picker"
+              >PILOTA<select id="radioDriver">
+                <option value="all">Tutti i piloti</option>
+              </select></label
+            ><button id="reloadRadios" type="button">↻ Aggiorna radio</button>
+          </div>
+        </div>
+        <article class="panel radio-player-card">
+          <div class="radio-player-driver">
+            <span class="radio-player-number" id="radioPlayerNumber">—</span>
+            <div>
+              <span class="eyebrow" id="radioPlayerTeam">TEAM RADIO</span>
+              <h2 id="radioPlayerName">Seleziona una comunicazione</h2>
+              <p id="radioPlayerContext">Timeline della sessione</p>
+            </div>
+          </div>
+          <div class="radio-wave" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+            ><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <audio id="radioAudio" controls preload="none"></audio>
+          <button id="radioOpenReplay" type="button" disabled>
+            ◎ Apri nel replay
+          </button>
+        </article>
+        <div class="radio-session-line">
+          <span id="radioSessionStart">INIZIO —</span
+          ><i><em id="radioTimelineProgress"></em></i
+          ><span id="radioSessionEnd">FINE —</span>
+        </div>
+        <div class="radio-layout">
+          <article class="panel radio-list-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">SESSION TIMELINE</span>
+                <h2>Comunicazioni pubblicate</h2>
+              </div>
+              <span class="data-count" id="radioCount">0 RADIO</span>
+            </div>
+            <div id="radioList" class="radio-list">
+              <div class="empty">Caricamento Team Radio…</div>
+            </div>
+          </article>
+          <aside class="radio-sidebar">
+            <article class="panel radio-stats-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">RADIO STATS</span>
+                  <h2>Sessione</h2>
+                </div>
+              </div>
+              <div class="radio-stats">
+                <div><span>COMUNICAZIONI</span><b id="radioTotal">0</b></div>
+                <div><span>PILOTI</span><b id="radioDriversCount">0</b></div>
+                <div><span>ULTIMA RADIO</span><b id="radioLatest">—</b></div>
+                <div><span>SESSIONE</span><b id="radioSessionName">—</b></div>
+              </div>
+            </article>
+            <article class="panel radio-context-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">SYNC CONTEXT</span>
+                  <h2>Contesto</h2>
+                </div>
+              </div>
+              <div id="radioContext" class="radio-context">
+                <div class="empty">Seleziona una radio</div>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="championshipView">
+        <div class="page-title">
+          <div>
+            <span class="eyebrow">SEASON PULSE</span>
+            <h1>Campionati</h1>
+            <p>Classifica piloti e costruttori alla sessione selezionata.</p>
+          </div>
+        </div>
+        <div class="champ-grid">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Piloti</h2>
+              <span class="beta">BETA</span>
+            </div>
+            <div id="driverChamp" class="rank-list"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Costruttori</h2>
+              <span class="beta">BETA</span>
+            </div>
+            <div id="teamChamp" class="rank-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="explorerView">
+        <div class="page-title">
+          <div>
+            <span class="eyebrow">OPENF1 API</span>
+            <h1>Data Explorer</h1>
+            <p>
+              Interroga ogni risorsa, combina filtri e ispeziona i dati grezzi.
+            </p>
+          </div>
+          <div class="export-actions">
+            <button id="downloadJson">↓ JSON</button
+            ><button id="downloadCsv">↓ CSV</button>
+          </div>
+        </div>
+        <div class="explorer-layout">
+          <aside class="endpoint-list" id="endpointList"></aside>
+          <div class="explorer-main">
+            <article class="query-builder">
+              <div class="endpoint-title">
+                <span>GET</span
+                ><code
+                  >https://api.openf1.org/v1/<b id="endpointName">laps</b></code
+                >
+              </div>
+              <p id="endpointDescription"></p>
+              <div id="filterRows" class="filter-rows"></div>
+              <div class="query-actions">
+                <button id="addFilter">+ Aggiungi filtro</button
+                ><button class="primary" id="runQuery">
+                  Esegui richiesta →
+                </button>
+              </div>
+            </article>
+            <article class="panel response-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">RISPOSTA API</span>
+                  <h2 id="responseTitle">Nessuna richiesta</h2>
+                </div>
+                <span id="responseMeta" class="data-count">—</span>
+              </div>
+              <div class="table-wrap"><table id="responseTable"></table></div>
+              <pre id="rawResponse" hidden></pre>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+    <dialog id="settingsDialog">
+      <form method="dialog">
+        <div class="dialog-head">
+          <div>
+            <span class="eyebrow">CONNESSIONE</span>
+            <h2>Impostazioni OpenF1</h2>
+          </div>
+          <button value="cancel" aria-label="Chiudi">×</button>
+        </div>
+        <p>
+          I dati storici sono gratuiti. Per accedere al live inserisci un access
+          token OpenF1; resta salvato solo in questa scheda.
+        </p>
+        <label
+          >ACCESS TOKEN<input
+            id="tokenInput"
+            type="password"
+            placeholder="Bearer token"
+        /></label>
+        <div class="dialog-actions">
+          <button value="cancel">Annulla</button
+          ><button class="primary" id="saveSettings" value="default">
+            Salva
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
 </html>
