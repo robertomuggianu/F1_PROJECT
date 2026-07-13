@@ -4,13 +4,13 @@ import json
 import mimetypes
 import os
 import threading
-import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, urlencode, urlsplit
-from urllib.request import Request, urlopen
+
+from .proxy import OpenF1Proxy
 
 
 STATIC_DIR = Path(__file__).with_name("web")
@@ -21,8 +21,7 @@ ALLOWED_ENDPOINTS = {
     "position", "race_control", "sessions", "session_result", "starting_grid",
     "stints", "team_radio", "weather",
 }
-_api_lock = threading.Lock()
-_last_api_call = 0.0
+PROXY = OpenF1Proxy(OPENF1_BASE_URL)
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
@@ -30,6 +29,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler API
         parsed = urlsplit(self.path)
+        if parsed.path == "/api/session":
+            self._session_aggregate(parsed)
+            return
         if parsed.path.startswith("/api/openf1/"):
             self._proxy_openf1(parsed)
             return
@@ -58,7 +60,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def _proxy_openf1(self, parsed) -> None:
         endpoint = parsed.path.rsplit("/", 1)[-1]
         if endpoint not in ALLOWED_ENDPOINTS:
-            self._json_error(404, "Endpoint OpenF1 non supportato")
+            self._json_error(404, "unsupported_endpoint", "Endpoint OpenF1 non supportato")
             return
 
         params = parse_qsl(parsed.query, keep_blank_values=True)
@@ -66,32 +68,60 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if params:
             url += "?" + urlencode(params, doseq=True)
 
-        headers = {"Accept": "application/json", "User-Agent": "F1-Pulse-Dashboard/1.0"}
-        token = self.headers.get("X-OpenF1-Token") or os.getenv("OPENF1_TOKEN")
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
+        headers = _upstream_headers(self.headers.get("X-OpenF1-Token"))
 
         try:
-            payload, status = _fetch_openf1(url, headers)
+            response = PROXY.fetch(url, headers, ttl=_cache_ttl(endpoint, params))
         except HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")
             if exc.code == 429:
                 detail = "Limite richieste OpenF1 raggiunto. Attendi qualche secondo e riprova."
-            self._json_error(exc.code, detail or "Errore OpenF1")
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            self._json_error(exc.code, "rate_limit" if exc.code == 429 else "upstream_error", detail or "Errore OpenF1", retry_after)
             return
         except (URLError, TimeoutError) as exc:
-            self._json_error(502, f"OpenF1 non raggiungibile: {exc}")
+            self._json_error(502, "connection_error", f"OpenF1 non raggiungibile: {exc}")
             return
 
-        self.send_response(status)
+        self.send_response(response.status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(payload)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(response.payload)))
+        self.send_header("Cache-Control", "private, max-age=2")
+        self.send_header("X-Cache", "HIT" if response.cached else "MISS")
         self.end_headers()
-        self.wfile.write(payload)
+        self.wfile.write(response.payload)
 
-    def _json_error(self, status: int, message: str) -> None:
-        payload = json.dumps({"error": message}).encode("utf-8")
+    def _session_aggregate(self, parsed) -> None:
+        params = dict(parse_qsl(parsed.query, keep_blank_values=True))
+        try:
+            session_key = int(params.get("session_key", ""))
+        except ValueError:
+            self._json_error(400, "invalid_request", "session_key deve essere un intero")
+            return
+        headers = _upstream_headers(self.headers.get("X-OpenF1-Token"))
+        try:
+            response = PROXY.aggregate_session(session_key, headers)
+        except HTTPError as exc:
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            code = "rate_limit" if exc.code == 429 else "upstream_error"
+            message = "Limite richieste OpenF1 raggiunto." if exc.code == 429 else "Errore OpenF1 durante l'aggregazione."
+            self._json_error(exc.code, code, message, retry_after)
+            return
+        except (URLError, TimeoutError) as exc:
+            self._json_error(502, "connection_error", f"OpenF1 non raggiungibile: {exc}")
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(response.payload)))
+        self.send_header("Cache-Control", "private, max-age=2")
+        self.end_headers()
+        self.wfile.write(response.payload)
+
+    def _json_error(self, status: int, code: str, message: str, retry_after: str | None = None) -> None:
+        error = {"code": code, "message": message}
+        if retry_after is not None:
+            error["retry_after"] = retry_after
+        payload = json.dumps({"error": error}).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(payload)))
@@ -102,29 +132,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
         return
 
 
-def _fetch_openf1(url: str, headers: dict[str, str]) -> tuple[bytes, int]:
-    """Serialize API calls and retry rate limits to be a polite OpenF1 client."""
-    global _last_api_call
-    with _api_lock:
-        elapsed = time.monotonic() - _last_api_call
-        if elapsed < 0.4:
-            time.sleep(0.4 - elapsed)
-        for attempt in range(3):
-            try:
-                with urlopen(Request(url, headers=headers), timeout=25) as response:
-                    payload = response.read()
-                    _last_api_call = time.monotonic()
-                    return payload, response.status
-            except HTTPError as exc:
-                _last_api_call = time.monotonic()
-                if exc.code != 429 or attempt == 2:
-                    raise
-                try:
-                    retry_after = float(exc.headers.get("Retry-After", 1.5 * (attempt + 1)))
-                except (TypeError, ValueError):
-                    retry_after = 1.5 * (attempt + 1)
-                time.sleep(min(retry_after, 8.0))
-    raise RuntimeError("Richiesta OpenF1 non completata")
+def _upstream_headers(request_token: str | None = None) -> dict[str, str]:
+    headers = {"Accept": "application/json", "User-Agent": "F1-Pulse-Dashboard/1.0"}
+    token = request_token or os.getenv("OPENF1_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
+
+
+def _cache_ttl(endpoint: str, params: list[tuple[str, str]]) -> float:
+    values = dict(params)
+    if values.get("session_key") == "latest":
+        return 2.0
+    if endpoint in {"meetings", "sessions", "drivers"}:
+        return 300.0
+    return 30.0
 
 
 def run_dashboard(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True) -> None:

@@ -19,6 +19,14 @@ class OpenF1NoDataError(OpenF1Error):
     """Raised when the API answers but there is no useful data."""
 
 
+class OpenF1RateLimitError(OpenF1Error):
+    """Raised when OpenF1 rejects a request because of its rate limit."""
+
+    def __init__(self, message: str, retry_after: str | None = None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
 class OpenF1Client:
     """Tiny wrapper around the public OpenF1 API."""
 
@@ -50,6 +58,10 @@ class OpenF1Client:
             with urlopen(url, timeout=self.timeout) as response:
                 payload = json.loads(response.read().decode("utf-8"))
         except HTTPError as exc:
+            if exc.code == 429:
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                msg = "Limite richieste OpenF1 raggiunto. Riprova più tardi."
+                raise OpenF1RateLimitError(msg, retry_after) from exc
             msg = f"Errore HTTP OpenF1 ({exc.code}) su '{resource}'."
             raise OpenF1Error(msg) from exc
         except URLError as exc:
